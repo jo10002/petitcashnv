@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+     <title>WCI DJAGBLE - Caisse Unique</title>
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Bibliothèques PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+    <div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div>Génération...</div>
+</div>
+
+<div class="container">
+  <h2>💰 WCI DJAGBLE - Caisse</h2>
+  
+  <div class="info-panel">
+    <div style="flex: 1; margin-right: 15px;">
+      <!-- NOUVEAU : SÉLECTEUR DE DATE (CALENDRIER) -->
+      <div style="margin-bottom: 8px;">
+        <label for="transactionDate" style="font-size: 11px; font-weight: bold; color: #1565c0; display:block; margin-bottom:2px;">📅 Date de l'opération :</label>
+        <input type="date" id="transactionDate" style="width: 100%; padding: 6px; border: 1px solid #90caf9; border-radius: 4px; font-weight: bold; color: #0d47a1; font-family: inherit;">
+      </div>
+
+      <!-- CHAMP PÉRIODE MANUELLE -->
+      <div>
+        <label for="customPeriod" style="font-size: 11px; font-weight: bold; color: #1565c0; display:block; margin-bottom:2px;">🗓️ Période / Mois (Modifiable) :</label>
+        <input type="text" id="customPeriod" style="width: 100%; padding: 6px; border: 1px solid #90caf9; border-radius: 4px; font-weight: bold; color: #0d47a1;" placeholder="Ex: Avril 2026">
+      </div>
+    </div>
+
+    <div style="text-align: right;">
+      <div><strong>🔢 Prochain N° :</strong> <span id="nextNumber">1</span></div>
+    </div>
+  </div>
+
+  <div class="control-panel">
+    <div class="type-selector">
+      <label for="operationType">Type d'Opération :</label>
+      <select id="operationType" onchange="updateFormLabels()">
+        <option value="versement">🟢 VERSEMENT (Entrée)</option>
+        <option value="retrait">🔴 RETRAIT (Sortie)</option>
+      </select>
+    </div>
+
+    <div class="custom-num-box">
+      <label>N° Départ :</label>
+      <input type="number" id="customStartInput" placeholder="100">
+      <button class="btn-set" onclick="setCustomStartNumber()">OK</button>
+    </div>
+    <button class="btn-reset-all" onclick="resetAllData()">⚠️ RESET</button>
+  </div>
+
+  <div id="entries">
+    <h3>📋 Opération 1 sur 3</h3>
+    <div class="entry-group">
+      <label id="label-name-1">Nom du Déposant</label>
+      <input type="text" class="name" id="name1" placeholder="Nom complet">
+      <label>Montant (FCFA)</label>
+      <input type="number" class="amount" id="amount1" placeholder="Ex: 163075">
+      <label id="label-purpose-1">Motif</label>
+      <input type="text" class="purpose" id="purpose1" placeholder="Détails...">
+    </div>
+    
+    <h3>📋 Opération 2 sur 3</h3>
+    <div class="entry-group">
+      <label id="label-name-2">Nom du Déposant</label>
+      <input type="text" class="name" id="name2">
+      <label>Montant (FCFA)</label>
+      <input type="number" class="amount" id="amount2">
+      <label id="label-purpose-2">Motif</label>
+      <input type="text" class="purpose" id="purpose2">
+    </div>
+    
+    <h3>📋 Opération 3 sur 3</h3>
+    <div class="entry-group">
+      <label id="label-name-3">Nom du Déposant</label>
+      <input type="text" class="name" id="name3">
+      <label>Montant (FCFA)</label>
+      <input type="number" class="amount" id="amount3">
+      <label id="label-purpose-3">Motif</label>
+      <input type="text" class="purpose" id="purpose3">
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="generatePreview()">👁️ Aperçu</button>
+    <button class="btn btn-success" onclick="generatePDF()">🖨️ Imprimer (3/page)</button>
+    <button class="btn btn-secondary" onclick="exportData()">💾 Sauvegarder</button>
+    <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">📂 Charger</button>
+    <input type="file" id="importFile" style="display:none" accept=".json" onchange="importData(event)">
+  </div>
+
+  <div class="status" id="status"></div>
+
+  <div class="preview-section">
+    <h3>Aperçu</h3>
+    <div class="preview-container" id="previewContainer">
+      <div class="empty-state">Remplissez les champs et cliquez sur "Aperçu"</div>
+    </div>
+  </div>
+
+  <div class="history-section">
+    <h4>📜 Historique 
+      <button class="btn-small btn-danger" onclick="clearHistory()">Effacer</button>
+    </h4>
+    <div class="history-list" id="historyList"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+
+</body>
+</html>
